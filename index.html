@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Bot-nya Roji</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    body{
+      background:#0a0a0a;
+      color:white;
+      height:100vh;
+      overflow:hidden;
+    }
+
+    .app{
+      display:flex;
+      height:100vh;
+      width:100%;
+    }
+
+    /* SIDEBAR */
+    .sidebar{
+      width:280px;
+      background:#111;
+      border-right:1px solid rgba(255,255,255,0.05);
+      display:flex;
+      flex-direction:column;
+      padding:22px 16px;
+      transition:.3s;
+      z-index:100;
+    }
+
+    .sidebar-top{
+      margin-bottom:25px;
+    }
+
+    .sidebar-top h1{
+      font-size:20px;
+      font-weight:600;
+      margin-bottom:8px;
+    }
+
+    .sidebar-top p{
+      font-size:13px;
+      color:#9d9d9d;
+      line-height:1.6;
+    }
+
+    .history-title{
+      font-size:13px;
+      color:#7c7c7c;
+      margin-bottom:12px;
+      text-transform:uppercase;
+      letter-spacing:1px;
+    }
+
+    .history-list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      overflow-y:auto;
+    }
+
+    .history-item{
+      background:#1a1a1a;
+      border:1px solid rgba(255,255,255,0.05);
+      padding:14px;
+      border-radius:14px;
+      cursor:pointer;
+      transition:.2s;
+      font-size:13px;
+      color:#ddd;
+    }
+
+    .history-item:hover{
+      background:#222;
+    }
+
+    /* MAIN */
+    .main{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      height:100vh;
+      position:relative;
+    }
+
+    /* HEADER */
+    .header{
+      height:75px;
+      border-bottom:1px solid rgba(255,255,255,0.05);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 20px;
+      background:#101010;
+    }
+
+    .header-left{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .logo{
+      width:45px;
+      height:45px;
+      border-radius:50%;
+      object-fit:cover;
+    }
+
+    .header h2{
+      font-size:18px;
+      font-weight:600;
+    }
+
+    /* MOBILE MENU */
+    .menu-btn{
+      display:none;
+      width:42px;
+      height:42px;
+      border:none;
+      border-radius:12px;
+      background:#1d1d1d;
+      color:white;
+      font-size:20px;
+      cursor:pointer;
+    }
+
+    /* CHAT */
+    .chat-area{
+      flex:1;
+      overflow-y:auto;
+      padding:24px 18px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      scroll-behavior:smooth;
+    }
+
+    .message{
+      max-width:75%;
+      padding:14px 16px;
+      border-radius:18px;
+      line-height:1.5;
+      font-size:14px;
+      animation:fadeIn .2s ease;
+      word-wrap:break-word;
+    }
+
+    .bot{
+      background:#1a1a1a;
+      border:1px solid rgba(255,255,255,0.05);
+      align-self:flex-start;
+      border-bottom-left-radius:6px;
+    }
+
+    .user{
+      background:white;
+      color:black;
+      align-self:flex-end;
+      border-bottom-right-radius:6px;
+    }
+
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(10px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    /* TYPING */
+    .typing{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      background:#1a1a1a;
+      border:1px solid rgba(255,255,255,0.05);
+      width:fit-content;
+      padding:14px 18px;
+      border-radius:18px;
+      border-bottom-left-radius:6px;
+    }
+
+    .dot{
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:white;
+      animation:bounce 1.2s infinite;
+    }
+
+    .dot:nth-child(2){
+      animation-delay:.2s;
+    }
+
+    .dot:nth-child(3){
+      animation-delay:.4s;
+    }
+
+    @keyframes bounce{
+      0%,80%,100%{
+        transform:scale(0.7);
+        opacity:.5;
+      }
+      40%{
+        transform:scale(1);
+        opacity:1;
+      }
+    }
+
+    /* INPUT */
+    .input-area{
+      padding:18px;
+      border-top:1px solid rgba(255,255,255,0.05);
+      background:#101010;
+    }
+
+    .input-box{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      background:#1a1a1a;
+      border:1px solid rgba(255,255,255,0.05);
+      border-radius:18px;
+      padding:8px;
+    }
+
+    .input-box input{
+      flex:1;
+      background:transparent;
+      border:none;
+      outline:none;
+      color:white;
+      font-size:14px;
+      padding:12px;
+    }
+
+    .input-box input::placeholder{
+      color:#777;
+    }
+
+    .send-btn{
+      width:46px;
+      height:46px;
+      border:none;
+      border-radius:14px;
+      background:white;
+      color:black;
+      cursor:pointer;
+      font-size:18px;
+      transition:.2s;
+      flex-shrink:0;
+    }
+
+    .send-btn:hover{
+      transform:scale(1.05);
+    }
+
+    /* OVERLAY */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.5);
+      display:none;
+      z-index:90;
+    }
+
+    /* SCROLLBAR */
+    .chat-area::-webkit-scrollbar,
+    .history-list::-webkit-scrollbar{
+      width:5px;
+    }
+
+    .chat-area::-webkit-scrollbar-thumb,
+    .history-list::-webkit-scrollbar-thumb{
+      background:#333;
+      border-radius:10px;
+    }
+
+    /* MOBILE */
+    @media(max-width:768px){
+      .sidebar{
+        position:fixed;
+        left:-100%;
+        top:0;
+        bottom:0;
+        width:260px;
+      }
+
+      .sidebar.active{
+        left:0;
+      }
+
+      .overlay.active{
+        display:block;
+      }
+
+      .menu-btn{
+        display:block;
+      }
+
+      .message{
+        max-width:88%;
+      }
+
+      .header{
+        padding:0 14px;
+      }
+      .new-chat-btn{
+        background:#1f1f1f;
+        border:1px solid rgba(255,255,255,0.08);
+        padding:12px;
+        border-radius:12px;
+        margin-bottom:12px;
+        cursor:pointer;
+        font-size:13px;
+        color:#fff;
+        text-align:center;
+        transition:.2s;
+      }
+
+      .new-chat-btn:hover{
+        background:#2a2a2a;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="app">
+
+    <div class="sidebar" id="sidebar">
+
+      <div class="sidebar-top">
+        <h1>Bot-nya Roji</h1>
+        <p>
+          AI temen ngobrol buat cerita keseharian,
+          curhat, random talk, saran, nemenin pemilik nya wkwkw
+        </p>
+      </div>
+
+      <div class="history-title">
+        History Chat
+      </div>
+
+      <div class="new-chat-btn" onclick="newChat()">
+        + New Chat
+      </div>
+
+      <div class="history-list">
+      </div>
+
+    </div>
+
+    <div class="main">
+
+      <div class="header">
+        <div class="header-left">
+          <button class="menu-btn" id="menuBtn">
+            ☰
+          </button>
+          <img src="logo.png" class="logo" onerror="this.style.display='none'">
+          <h2>Bot-nya Roji</h2>
+        </div>
+      </div>
+
+      <div class="chat-area" id="chatArea">
+        <div class="message bot" id="welcomeMessage">
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-box">
+          <input
+            type="text"
+            id="messageInput"
+            placeholder="ketik sesuatu..."
+          >
+          <button class="send-btn" onclick="sendMessage()">
+            ➤
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+<script>
+const input = document.getElementById("messageInput");
+const chatArea = document.getElementById("chatArea");
+
+// --- DAFTAR SAPAAN RANDOM ---
+const daftarSapaan = [
+  "Haii Rojiiii, mau ngobrol apa hari ini?",
+  "Haloo Rojiiii! Ada cerita seru apa nih hari ini?",
+  "Wassup Rojiii! Lagi sibuk apa nih sekarang, ada yang mau diceritain?",
+  "Hai Rojiii, butuh temen curhat atau butuh solusi?",
+  "Yooo Rojiiii! Gimana harimu, butuh solusi?",
+  "Halo Rojiiii, mau deeptalk??",
+  "Haii Rojiii! Capek nggak hari ini, butuh bantuan?"
+];
+
+// Fungsi untuk mengambil sapaan secara acak
+function getSapaanRandom() {
+  const acak = Math.floor(Math.random() * daftarSapaan.length);
+  return daftarSapaan[acak];
+}
+
+// CHAT ID
+let currentChatId = localStorage.getItem("chat_id");
+
+if(!currentChatId){
+  currentChatId = "chat_" + Date.now();
+  localStorage.setItem("chat_id", currentChatId);
+}
+
+// Set sapaan saat web pertama kali dibuka
+const welcomeMessage = document.getElementById("welcomeMessage");
+if (welcomeMessage) {
+  welcomeMessage.innerText = getSapaanRandom();
+}
+
+/* SIDEBAR */
+const sidebar = document.getElementById("sidebar");
+const menuBtn = document.getElementById("menuBtn");
+const overlay = document.getElementById("overlay");
+
+menuBtn.addEventListener("click", () => {
+  sidebar.classList.add("active");
+  overlay.classList.add("active");
+});
+
+overlay.addEventListener("click", () => {
+  sidebar.classList.remove("active");
+  overlay.classList.remove("active");
+});
+
+
+/* SEND MESSAGE */
+async function sendMessage(){
+  const text = input.value.trim();
+  if(text === "") return;
+
+  // USER MESSAGE
+  const userMsg = document.createElement("div");
+  userMsg.classList.add("message","user");
+  userMsg.innerText = text;
+  chatArea.appendChild(userMsg);
+
+  input.value = "";
+  scrollBottom();
+
+  // TYPING
+  const typing = document.createElement("div");
+  typing.classList.add("typing");
+  typing.id = "typing";
+  typing.innerHTML = `
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  `;
+  chatArea.appendChild(typing);
+
+  scrollBottom();
+
+  try{
+    // SAVE USER MESSAGE
+    await fetch("api/send.php", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        chat_id: currentChatId,
+        message: text
+      })
+    });
+
+    // REQUEST AI
+    const response = await fetch("api/ai.php", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        chat_id: currentChatId,
+        message: text
+      })
+    });
+
+    const data = await response.json();
+
+    typing.remove();
+
+    const botMsg = document.createElement("div");
+    botMsg.classList.add("message","bot");
+    botMsg.innerText = data.reply;
+
+    chatArea.appendChild(botMsg);
+    scrollBottom();
+
+    loadChats();
+
+  }catch(err){
+    typing.remove();
+
+    const botMsg = document.createElement("div");
+    botMsg.classList.add("message","bot");
+    botMsg.innerText = "yah error rojii :(";
+
+    chatArea.appendChild(botMsg);
+  }
+}
+
+
+/* LOAD HISTORY */
+async function loadChats(){
+  const response = await fetch("api/chats.php");
+  const data = await response.json();
+
+  const historyList = document.querySelector(".history-list");
+  historyList.innerHTML = "";
+
+  data.forEach(chat => {
+    const div = document.createElement("div");
+    div.classList.add("history-item");
+    div.innerText = chat.title;
+
+    // BISA DIKLIK
+    div.onclick = () => openChat(chat.chat_id);
+
+    historyList.appendChild(div);
+  });
+}
+
+
+/* OPEN CHAT HISTORY */
+async function openChat(chatId){
+  currentChatId = chatId;
+  localStorage.setItem("chat_id", chatId);
+
+  chatArea.innerHTML = "";
+
+  const res = await fetch("api/load_chat.php?chat_id=" + chatId);
+  const data = await res.json();
+
+  data.forEach(msg => {
+    const div = document.createElement("div");
+    div.classList.add("message");
+
+    if(msg.sender === "user"){
+      div.classList.add("user");
+    } else {
+      div.classList.add("bot");
+    }
+
+    div.innerText = msg.message;
+    chatArea.appendChild(div);
+  });
+
+  scrollBottom();
+}
+
+
+/* INIT */
+loadChats();
+
+
+/* ENTER SEND */
+input.addEventListener("keypress", function(e){
+  if(e.key === "Enter"){
+    sendMessage();
+  }
+});
+
+
+/* SCROLL */
+function scrollBottom(){
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+
+/* NEW CHAT */
+function newChat(){
+  // buat chat baru
+  currentChatId = "chat_" + Date.now();
+  localStorage.setItem("chat_id", currentChatId);
+
+  // reset chat area dengan sapaan random 🔥
+  chatArea.innerHTML = `
+    <div class="message bot">
+      ${getSapaanRandom()}
+    </div>
+  `;
+
+  // tutup sidebar (mobile)
+  sidebar.classList.remove("active");
+  overlay.classList.remove("active");
+}
+
+</script>
+
+</body>
+</html>
